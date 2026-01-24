@@ -18,6 +18,7 @@ const listingSchema = new Schema({
 
 
   price: Number,
+  category: String,
   location: String,
   country: String,
   reviews:[

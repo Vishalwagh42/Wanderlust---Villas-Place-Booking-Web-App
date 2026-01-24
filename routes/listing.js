@@ -13,8 +13,15 @@ const fetch = require('node-fetch');
 
 //listing rout
 router.get("/",async(req,res)=>{
-    const allListings=await Listing.find({});
-    res.render("listings/index",{ allListings });
+    const filter = {};
+    if (req.query.category) {
+        filter.category = req.query.category;
+    }
+    if (req.query.search) {
+        filter.title = { $regex: req.query.search, $options: 'i' };
+    }
+    const allListings=await Listing.find(filter);
+    res.render("listings/index",{ allListings, selectedCategory: req.query.category || '', search: req.query.search || '' });
 });
 //creat rout
 router.post(
@@ -29,6 +36,7 @@ router.post(
         const newListing = new Listing(req.body.listing);
           newListing.owner = req.user._id; 
           newListing.image = {url, filename};
+          
         
 
           await newListing.save();
@@ -87,6 +95,7 @@ router.put("/:id",isLoggedIn,
         listing.image={url,filename};
         await listing.save();
     }
+    
      req.flash("success"," Listing Updated!");
     res.redirect(`/listings/${id}`);
 }));
